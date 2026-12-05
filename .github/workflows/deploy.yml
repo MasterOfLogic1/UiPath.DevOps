@@ -1,0 +1,54 @@
+name: UiPath reusable validation
+on:
+  workflow_call:
+    inputs:
+      operation:
+        type: string
+        required: true
+      manifest-path:
+        type: string
+        required: true
+      environment-config-path:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        options: [validate]
+        required: true
+      manifest-path:
+        type: string
+        default: templates/manifest.json
+        required: true
+      environment-config-path:
+        type: string
+        default: templates/development.json
+        required: true
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: inputs.operation == 'validate'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: MasterOfLogic1/UiPath.DevOps
+          path: .platform
+          persist-credentials: false
+      - name: Validate deployment declarations
+        shell: pwsh
+        env:
+          MANIFEST_PATH: ${{ inputs.manifest-path }}
+          CONFIG_PATH: ${{ inputs.environment-config-path }}
+        run: |
+          & './.platform/scripts/Validate-Configuration.ps1' -ManifestPath $env:MANIFEST_PATH -EnvironmentPath $env:CONFIG_PATH
+          & './.platform/scripts/Provision-Resources.ps1' -ManifestPath $env:MANIFEST_PATH -EnvironmentPath $env:CONFIG_PATH
+  deploy-disabled:
+    if: inputs.operation != 'validate'
+    runs-on: windows-latest
+    steps:
+      - shell: pwsh
+        run: throw 'Deployment disabled: requires verified CLI, Orchestrator integration and approvals.'
