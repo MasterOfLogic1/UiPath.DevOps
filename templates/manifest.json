@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0",
+  "queues": [
+    {
+      "name": "Sample_Q",
+      "autoRetry": true,
+      "maxRetries": 2,
+      "enforceUniqueReference": true
+    }
+  ],
+  "storageBuckets": [
+    {
+      "name": "Sample_Bucket"
+    }
+  ],
+  "triggers": [
+    {
+      "name": "Sample_Trigger",
+      "type": "Time",
+      "processName": "Sample",
+      "cronExpression": "0 0 8 * * ?",
+      "timeZone": "UTC"
+    }
+  ]
+}
