@@ -1,0 +1,17 @@
+{
+  "environment": "production",
+  "folder": "Sample",
+  "enableTriggers": false,
+  "assets": [
+    {
+      "name": "Sample_Url",
+      "type": "Text",
+      "value": "https://app.example.invalid"
+    },
+    {
+      "name": "Sample_Credentials",
+      "type": "Credential",
+      "secretRef": "prod-sample-credentials"
+    }
+  ]
+}
