@@ -1,0 +1,14 @@
+name: UiPath automation validation
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    uses: MasterOfLogic1/UiPath.DevOps/.github/workflows/deploy.yml@main
+    with:
+      operation: validate
+      manifest-path: Deployment/manifest.json
+      environment-config-path: Deployment/development.json
