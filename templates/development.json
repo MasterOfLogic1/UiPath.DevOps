@@ -1,0 +1,17 @@
+{
+  "environment": "development",
+  "folder": "Sample",
+  "enableTriggers": false,
+  "assets": [
+    {
+      "name": "Sample_Url",
+      "type": "Text",
+      "value": "https://test.example.invalid"
+    },
+    {
+      "name": "Sample_Credentials",
+      "type": "Credential",
+      "secretRef": "dev-sample-credentials"
+    }
+  ]
+}
