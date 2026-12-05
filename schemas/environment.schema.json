@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "environment",
+    "folder",
+    "enableTriggers",
+    "assets"
+  ],
+  "properties": {
+    "environment": {
+      "enum": [
+        "development",
+        "uat",
+        "production"
+      ]
+    },
+    "folder": {
+      "type": "string",
+      "minLength": 1
+    },
+    "enableTriggers": {
+      "type": "boolean"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "type"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "Text",
+              "Integer",
+              "Bool",
+              "Credential"
+            ]
+          },
+          "value": {
+            "type": [
+              "string",
+              "integer",
+              "boolean"
+            ]
+          },
+          "secretRef": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "Credential"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "secretRef"
+              ],
+              "not": {
+                "required": [
+                  "value"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "Text",
+                    "Integer",
+                    "Bool"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "value"
+              ],
+              "not": {
+                "required": [
+                  "secretRef"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
