@@ -1,0 +1,9 @@
+output/
+setup/
+*.nupkg
+.env
+.env.*
+*.secret
+*.pfx
+*.pem
+*.key
