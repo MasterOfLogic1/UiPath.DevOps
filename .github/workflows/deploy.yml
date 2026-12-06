@@ -1,8 +1,9 @@
-name: UiPath reusable validation
+name: UiPath Reusable Deployment Framework
 on:
   workflow_call:
     inputs:
       operation:
+        description: validate or deploy-dev
         type: string
         required: true
       manifest-path:
@@ -11,20 +12,29 @@ on:
       environment-config-path:
         type: string
         required: true
+      project-path:
+        type: string
+        required: false
+        default: project.json
+      cli-url:
+        type: string
+        required: false
+        default: ''
   workflow_dispatch:
     inputs:
       operation:
         type: choice
         options: [validate]
+        default: validate
         required: true
       manifest-path:
         type: string
-        default: templates/manifest.json
         required: true
+        default: templates/manifest.json
       environment-config-path:
         type: string
-        default: templates/development.json
         required: true
+        default: templates/development.json
 permissions:
   contents: read
 jobs:
@@ -33,22 +43,46 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - name: Validate configuration with central action
+        uses: MasterOfLogic1/UiPath.DevOps/.github/actions/validate@main
         with:
-          repository: MasterOfLogic1/UiPath.DevOps
-          path: .platform
-          persist-credentials: false
-      - name: Validate deployment declarations
-        shell: pwsh
-        env:
-          MANIFEST_PATH: ${{ inputs.manifest-path }}
-          CONFIG_PATH: ${{ inputs.environment-config-path }}
-        run: |
-          & './.platform/scripts/Validate-Configuration.ps1' -ManifestPath $env:MANIFEST_PATH -EnvironmentPath $env:CONFIG_PATH
-          & './.platform/scripts/Provision-Resources.ps1' -ManifestPath $env:MANIFEST_PATH -EnvironmentPath $env:CONFIG_PATH
-  deploy-disabled:
-    if: inputs.operation != 'validate'
+          manifest-path: ${{ inputs.manifest-path }}
+          environment-config-path: ${{ inputs.environment-config-path }}
+  deploy-dev:
+    if: inputs.operation == 'deploy-dev'
+    name: Manual deployment to DEV
+    runs-on: windows-latest
+    environment: development
+    concurrency:
+      group: uipath-dev-${{ github.repository }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: MasterOfLogic1/UiPath.DevOps/.github/actions/deploy-dev@main
+        name: Connect, version, pack, provision and deploy
+        with:
+          manifest-path: ${{ inputs.manifest-path }}
+          environment-config-path: ${{ inputs.environment-config-path }}
+          project-path: ${{ inputs.project-path }}
+          cli-url: ${{ inputs.cli-url }}
+          cli-sha256: ${{ vars.UIP_CLI_SHA256 }}
+          cloud-url: ${{ vars.UIP_ORCH_URL }}
+          organization: ${{ vars.UIP_ORCH_ACC }}
+          tenant: ${{ vars.UIP_ORCH_TENANT }}
+          scopes: ${{ vars.UIP_APP_SCOPE }}
+          client-id: ${{ secrets.UIP_APP_ID }}
+          client-secret: ${{ secrets.UIP_APP_SECRET }}
+          asset-credentials-json: ${{ secrets.UIP_ASSET_CREDENTIALS_JSON }}
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: uipath-dev-package-${{ github.run_id }}
+          path: output/*.nupkg
+          if-no-files-found: error
+  reject-unsupported:
+    if: inputs.operation != 'validate' && inputs.operation != 'deploy-dev'
     runs-on: windows-latest
     steps:
       - shell: pwsh
-        run: throw 'Deployment disabled: requires verified CLI, Orchestrator integration and approvals.'
+        run: |
+          throw 'Unsupported operation: use validate or deploy-dev.'
