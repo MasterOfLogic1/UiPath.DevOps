@@ -1,0 +1,29 @@
+name: Validate UiPath deployment configuration
+description: Read-only manifest validation and resource preview
+inputs:
+  manifest-path:
+    description: Manifest file in automation repository
+    required: true
+  environment-config-path:
+    description: Environment JSON file in automation repository
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Validate and preview resources
+      shell: pwsh
+      env:
+        MANIFEST_PATH: ${{ inputs.manifest-path }}
+        CONFIG_PATH: ${{ inputs.environment-config-path }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $framework = (Resolve-Path (Join-Path $env:ACTION_PATH '../../..')).Path
+        try {
+          & (Join-Path $framework 'scripts/Validate-Configuration.ps1') -ManifestPath $env:MANIFEST_PATH -EnvironmentPath $env:CONFIG_PATH
+          & (Join-Path $framework 'scripts/Provision-Resources.ps1') -ManifestPath $env:MANIFEST_PATH -EnvironmentPath $env:CONFIG_PATH
+        } catch {
+          Write-Host $_.Exception.Message
+          Write-Host $_.ScriptStackTrace
+          throw
+        }
