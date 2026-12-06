@@ -1,0 +1,24 @@
+name: UiPath CI/CD
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Choose validation or manual DEV deployment
+        type: choice
+        options: [validate, deploy-dev]
+        default: validate
+permissions:
+  contents: read
+jobs:
+  run:
+    uses: MasterOfLogic1/UiPath.DevOps/.github/workflows/deploy.yml@main
+    with:
+      operation: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || 'validate' }}
+      manifest-path: Deployment/manifest.json
+      environment-config-path: Deployment/development.json
+      project-path: project.json
+    secrets: inherit
