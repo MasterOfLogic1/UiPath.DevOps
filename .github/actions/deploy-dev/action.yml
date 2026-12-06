@@ -1,0 +1,38 @@
+name: Deploy UiPath to DEV
+description: Manual-only DEV deployment with checksum-pinned UiPath CLI
+inputs:
+  manifest-path: {required: true, description: Manifest path}
+  environment-config-path: {required: true, description: Environment JSON path}
+  project-path: {required: true, description: UiPath project.json path}
+  cli-url: {required: true, description: Approved CLI package URL}
+  cli-sha256: {required: true, description: Approved CLI SHA256}
+  cloud-url: {required: true, description: UiPath cloud base URL}
+  organization: {required: true, description: UiPath organisation}
+  tenant: {required: true, description: DEV tenant}
+  scopes: {required: true, description: External application scopes}
+  client-id: {required: true, description: External application ID}
+  client-secret: {required: true, description: External application secret}
+  asset-credentials-json: {required: false, description: Optional secretRef credential map}
+runs:
+  using: composite
+  steps:
+    - name: Connect, version, pack, provision and deploy
+      shell: pwsh
+      env:
+        FRAMEWORK_ACTION_PATH: ${{ github.action_path }}
+        UIP_MANIFEST_PATH: ${{ inputs.manifest-path }}
+        UIP_ENVIRONMENT_PATH: ${{ inputs.environment-config-path }}
+        UIP_PROJECT_PATH: ${{ inputs.project-path }}
+        UIP_CLI_URL: ${{ inputs.cli-url }}
+        UIP_CLI_SHA256: ${{ inputs.cli-sha256 }}
+        UIP_ORCH_URL: ${{ inputs.cloud-url }}
+        UIP_ORCH_ACC: ${{ inputs.organization }}
+        UIP_ORCH_TENANT: ${{ inputs.tenant }}
+        UIP_APP_SCOPE: ${{ inputs.scopes }}
+        UIP_APP_ID: ${{ inputs.client-id }}
+        UIP_APP_SECRET: ${{ inputs.client-secret }}
+        UIP_ASSET_CREDENTIALS_JSON: ${{ inputs.asset-credentials-json }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $root = (Resolve-Path (Join-Path $env:FRAMEWORK_ACTION_PATH '../../..')).Path
+        & (Join-Path $root 'scripts/Invoke-DevDeployment.ps1')
