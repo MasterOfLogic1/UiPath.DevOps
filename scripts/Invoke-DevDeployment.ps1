@@ -13,10 +13,6 @@ function Api([string]$method,[string]$path,$body=$null) {
   if($null -eq $body){return Invoke-RestMethod -Uri $url -Method $method -Headers $script:headers -ErrorAction Stop}
   Invoke-RestMethod -Uri $url -Method $method -Headers $script:headers -ContentType 'application/json' -Body ($body|ConvertTo-Json -Depth 20) -ErrorAction Stop
 }
-function FindResource([string]$entity,[string]$name){
-  $filter=[uri]::EscapeDataString("Name eq '"+$name.Replace("'","''")+"'")
-  $result=Api 'GET' "odata/$entity" + '' # endpoint assembled below to avoid parsing ambiguities
-}
 function FindNamed([string]$entity,[string]$name) {
   $filter=[uri]::EscapeDataString("Name eq '"+$name.Replace("'","''")+"'")
   $path="odata/$entity" + '?' + '$filter=' + $filter
